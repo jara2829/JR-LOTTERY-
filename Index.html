@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JR Lottery</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background-color: #f4f4f9; }
+        .btn { background-color: #0088cc; color: white; padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 15px; }
+        .numbers-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 20px; }
+        .num-btn { background-color: #e0e0e0; border: none; padding: 10px; font-weight: bold; border-radius: 5px; cursor: pointer; }
+        .num-btn:hover { background-color: #0088cc; color: white; }
+        .hidden { display: none; }
+        .payment-info { background: white; padding: 15px; border-radius: 8px; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <!-- Page 1: Welcome -->
+    <div id="step1">
+        <h2>Baga nagaan gara JR Lottery dhuftan</h2>
+        <p>Qarshi 50 qofaan carraa qarshii 1700 yaala</p>
+        <p><strong>Carraa:</strong><br>1ffaan: Qarshii 1000<br>2ffaan: Qarshii 500<br>3ffaan: Qarshii 200</p>
+        <button class="btn" onclick="showNumbers()">LAKKOBSA FILACHUUF AS TUQA</button>
+    </div>
+
+    <!-- Page 2: Numbers -->
+    <div id="step2" class="hidden">
+        <h3>Lakkobsa Filadhu</h3>
+        <div class="numbers-grid" id="grid"></div>
+    </div>
+
+    <!-- Page 3: Payment -->
+    <div id="step3" class="hidden">
+        <h3>Kaffaltii Raawwadhaa</h3>
+        <p>Lakkobsa filattan: <strong id="selected-num"></strong></p>
+        <div class="payment-info">
+            <p><strong>CBE:</strong> 1000773678627</p>
+            <p><strong>TELEBIRR:</strong> 0924966552</p>
+            <p><strong>Maqaa:</strong> JARA TILAHUN</p>
+        </div>
+        <p style="color: red; margin-top: 15px;">Yeroo galchitan screenshot godhaa!<br>Username kana gadiin nuuf ergaa:</p>
+        <a href="https://t.me/jara_mu" class="btn" style="text-decoration: none; display: inline-block;">@jara_mu</a>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        function showNumbers() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= 50; i++) {
+                let btn = document.createElement('button');
+                btn.className = 'num-btn';
+                btn.innerText = i;
+                btn.onclick = () => selectNumber(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        function selectNumber(num) {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            document.getElementById('selected-num').innerText = num;
+        }
+    </script>
+</body>
+</html>
