@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shelby Bingo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
   <style>
     :root {
       --bg-color: #1a0b2e;
@@ -33,7 +34,6 @@
       overflow: hidden;
     }
 
-    /* Top Bar */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -76,7 +76,6 @@
       border: 1px solid var(--accent-color);
     }
 
-    /* Main Container */
     .content-container {
       flex: 1;
       overflow-y: auto;
@@ -92,7 +91,6 @@
       display: block;
     }
 
-    /* Home View Card */
     .game-card {
       background: linear-gradient(135deg, #321858, #1f0b3a);
       border-radius: 16px;
@@ -131,7 +129,6 @@
       cursor: pointer;
     }
 
-    /* Section Cards */
     .info-card {
       background-color: var(--card-bg);
       border-radius: 12px;
@@ -143,7 +140,7 @@
     .info-card label {
       font-size: 11px;
       color: var(--text-gray);
-      text-transform:uppercase;
+      text-transform: uppercase;
       display: block;
       margin-bottom: 4px;
     }
@@ -153,7 +150,6 @@
       font-weight: bold;
     }
 
-    /* Wallet Action Buttons */
     .wallet-actions {
       display: flex;
       gap: 12px;
@@ -185,7 +181,6 @@
       color: #fff;
     }
 
-    /* Modals */
     .modal {
       display: none;
       position: fixed;
@@ -234,10 +229,6 @@
       resize: none;
     }
 
-    .sms-textarea:focus, .modal-input:focus {
-      border-color: var(--accent-color);
-    }
-
     .btn-done {
       background-color: var(--btn-green);
       color: #fff;
@@ -262,7 +253,6 @@
       font-size: 13px;
     }
 
-    /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -306,7 +296,6 @@
   </div>
 
   <div class="content-container">
-    
     <div id="tab-home" class="tab-content active">
       <div class="game-card">
         <div class="bingo-ball-icon">8</div>
@@ -345,28 +334,23 @@
         </a>
       </div>
     </div>
-
   </div>
 
   <div id="deposit-modal" class="modal">
     <div class="modal-body">
       <div class="modal-title">Deposit via Telebirr</div>
-      
       <div class="info-card" style="background: rgba(0,0,0,0.2);">
         <label>Telebirr Number</label>
         <div class="val" style="color: var(--accent-color);">0924966552</div>
       </div>
-      
       <div class="info-card" style="background: rgba(0,0,0,0.2);">
         <label>Account Name</label>
         <div class="val">Jara Tilahun</div>
       </div>
-
       <div style="margin-top: 10px;">
         <label style="font-size: 12px; color: var(--text-gray);">Paste Transfer SMS / Transaction Here:</label>
         <textarea id="sms-input" class="sms-textarea" placeholder="Paste the Telebirr confirmation SMS here..."></textarea>
       </div>
-
       <button class="btn-done" onclick="submitDeposit()">DONE</button>
       <button class="btn-close" onclick="closeDepositModal()">Cancel</button>
     </div>
@@ -375,17 +359,14 @@
   <div id="withdraw-modal" class="modal">
     <div class="modal-body">
       <div class="modal-title">Withdraw Funds</div>
-
       <div style="margin-top: 10px;">
         <label style="font-size: 12px; color: var(--text-gray);">Telebirr Phone Number:</label>
         <input type="text" id="withdraw-phone-input" class="modal-input" placeholder="e.g. 0912345678">
       </div>
-
       <div style="margin-top: 10px;">
         <label style="font-size: 12px; color: var(--text-gray);">Amount (ETB):</label>
         <input type="number" id="withdraw-amount-input" class="modal-input" placeholder="e.g. 100">
       </div>
-
       <button class="btn-done" onclick="submitWithdraw()">DONE</button>
       <button class="btn-close" onclick="closeWithdrawModal()">Cancel</button>
     </div>
@@ -407,21 +388,32 @@
   </div>
 
   <script>
+    const socket = io("https://shelby-bingo-backend.onrender.com");
+
+    socket.on("connect", () => {
+      console.log("Connected to Backend Server!");
+    });
+
     const tg = window.Telegram.WebApp;
     tg.expand();
 
-    // Fetch Telegram User Data
+    // Telegram User ID & Phone kutaatti fiduu
+    let currentUserId = "Demo_User";
+    let currentUserPhone = "N/A";
+
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
       const user = tg.initDataUnsafe.user;
+      currentUserId = user.id;
       document.getElementById('user-id').innerText = user.id;
+      
       if (user.phone_number) {
+        currentUserPhone = user.phone_number;
         document.getElementById('user-phone').innerText = user.phone_number;
       }
     } else {
       document.getElementById('user-id').innerText = "123456789 (Demo)";
     }
 
-    // Switch Bottom Tabs
     function switchTab(tabName, el) {
       document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
@@ -430,7 +422,6 @@
       el.classList.add('active');
     }
 
-    // Modal Control - Deposit
     function openDepositModal() {
       document.getElementById('deposit-modal').style.display = 'flex';
     }
@@ -439,7 +430,6 @@
       document.getElementById('deposit-modal').style.display = 'none';
     }
 
-    // Modal Control - Withdraw
     function openWithdrawModal() {
       document.getElementById('withdraw-modal').style.display = 'flex';
     }
@@ -448,8 +438,6 @@
       document.getElementById('withdraw-modal').style.display = 'none';
     }
 
-    // Handle Deposit Submission
-
     function submitDeposit() {
       const smsText = document.getElementById('sms-input').value.trim();
       if (!smsText) {
@@ -457,18 +445,20 @@
         return;
       }
 
-      const userId = tg.initDataUnsafe?.user?.id || "Demo_User";
-      const phone = tg.initDataUnsafe?.user?.phone_number || "N/A";
-
-      // Socket backend-itti erguu
-      socket.emit("submit_deposit", { userId, phone, smsText });
+      // Socket erguu
+      socket.emit("submit_deposit", { 
+        userId: currentUserId, 
+        phone: currentUserPhone, 
+        smsText: smsText 
+      });
       
-      alert('Deposit submitted successfully! Admin will verify soon.');
+      // Message Please Wait jedhu mul'isuu
+      alert("Please wait... Your deposit request is submitted and under review!");
+
       document.getElementById('sms-input').value = '';
       closeDepositModal();
     }
 
-    // Handle Withdraw Submission
     function submitWithdraw() {
       const phone = document.getElementById('withdraw-phone-input').value.trim();
       const amount = document.getElementById('withdraw-amount-input').value.trim();
@@ -478,25 +468,20 @@
         return;
       }
 
-      const userId = tg.initDataUnsafe?.user?.id || "Demo_User";
+      // Socket erguu
+      socket.emit("submit_withdraw", { 
+        userId: currentUserId, 
+        phone: phone, 
+        amount: amount 
+      });
 
-      // Socket backend-itti erguu
-      socket.emit("submit_withdraw", { userId, phone, amount });
+      // Message Please Wait jedhu mul'isuu
+      alert("Please wait... Your withdrawal request is submitted!");
 
-      alert('Withdrawal request submitted!');
       document.getElementById('withdraw-phone-input').value = '';
       document.getElementById('withdraw-amount-input').value = '';
       closeWithdrawModal();
     }
-
- 
-// Backend live Render irra jiru walin connect gochuuf
-const socket = io("https://shelby-bingo-backend.onrender.com");
-
-socket.on("connect", () => {
-  console.log("Connected to Backend Server!");
-});
-
   </script>
 </body>
 </html>
