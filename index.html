@@ -475,7 +475,14 @@
       document.getElementById('withdraw-phone-input').value = '';
       document.getElementById('withdraw-amount-input').value = '';
       closeWithdrawModal();
-    }
+ }
+// Backend live Render irra jiru walin connect gochuuf
+const socket = io("https://shelby-bingo-backend.onrender.com");
+
+socket.on("connect", () => {
+  console.log("Connected to Backend Server!");
+});
+
   </script>
 </body>
 </html>
