@@ -449,14 +449,21 @@
     }
 
     // Handle Deposit Submission
+
     function submitDeposit() {
       const smsText = document.getElementById('sms-input').value.trim();
       if (!smsText) {
         alert('Please paste the Telebirr confirmation message before clicking DONE.');
         return;
       }
+
+      const userId = tg.initDataUnsafe?.user?.id || "Demo_User";
+      const phone = tg.initDataUnsafe?.user?.phone_number || "N/A";
+
+      // Socket backend-itti erguu
+      socket.emit("submit_deposit", { userId, phone, smsText });
       
-      alert('Deposit submitted successfully! Please wait a few minutes while we verify your transaction.');
+      alert('Deposit submitted successfully! Admin will verify soon.');
       document.getElementById('sms-input').value = '';
       closeDepositModal();
     }
@@ -471,10 +478,17 @@
         return;
       }
 
-      alert('Withdrawal request submitted! Please wait a few minutes while we process your payment.');
+      const userId = tg.initDataUnsafe?.user?.id || "Demo_User";
+
+      // Socket backend-itti erguu
+      socket.emit("submit_withdraw", { userId, phone, amount });
+
+      alert('Withdrawal request submitted!');
       document.getElementById('withdraw-phone-input').value = '';
       document.getElementById('withdraw-amount-input').value = '';
       closeWithdrawModal();
+    }
+
  }
 // Backend live Render irra jiru walin connect gochuuf
 const socket = io("https://shelby-bingo-backend.onrender.com");
